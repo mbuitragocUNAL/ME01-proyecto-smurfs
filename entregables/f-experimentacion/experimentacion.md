@@ -80,7 +80,7 @@ graficar, dibuja las figuras a partir de los CSV ya calculados en `codigo/result
 completa desde `codigo/` es:
 
 ```bash
-python3 -m unittest discover -s pruebas       # verificación: 54 pruebas (~15 s, sin red)
+python3 -m unittest discover -s pruebas       # verificación: 54 pruebas (~30 s, sin red)
 python3 escenarios.py                         # escenarios 1 a 4, semillas 1–5 (~20 min)
 python3 identidad_real.py                     # escenario R sobre datos/na1-apex.db (~40 s)
 python3 exportar_figuras.py                   # CSV de las figuras (~3 min, biblioteca estándar)
@@ -93,7 +93,7 @@ uv run --group graficas graficar.py           # PNG y PDF de las 8 figuras (matp
 
 Antes de medir sistemas sobre la escalera simulada, se verificó que la inferencia escrita desde cero en
 `smurfs/ppl.py` [1, sec. 18.4] converge a las distribuciones posteriores exactas. La batería de 54 pruebas
-(`pruebas/`, ~15 s, sin red) pasa en Python 3.9.6, 3.12.13, 3.13.5 y 3.14.5, y comprueba cada pieza
+(`pruebas/`, ~30 s, sin red) pasa en Python 3.9.6, 3.12.13, 3.13.5 y 3.14.10, y comprueba cada pieza
 matemática (eliminación gaussiana, $\log\Phi$ en colas extremas, muestreo exacto de Poisson por tramos,
 Dirichlet-multinomial, ADF, Kalman, Spearman y AUC).
 
@@ -215,8 +215,9 @@ resto de la historia. En el panel derecho, la desviación estándar de `bayes+es
 1. **Bayes contra Elo.** Los intervalos de confianza al 95 % para partidas hasta ubicar de `elo` [5,90;
    9,19] y `bayes` [3,77; 5,23] no se solapan: la varianza inicial alta de una cuenta nueva permite a
    `bayes` ubicar un smurf 3,0 partidas antes en promedio (40 % menos) y recortar en un 35 % las partidas
-   desbalanceadas antes de ubicarlos (de 239,8 a 155,0). `elo-k64` queda exactamente en el punto medio (6,02
-   partidas y 198,6 desbalanceadas), con mayor variabilidad entre semillas.
+   desbalanceadas antes de ubicarlos (de 239,8 a 155,0). `elo-k64` queda en el punto medio en partidas hasta
+   ubicar (6,02) y cerca de él en desbalanceadas (198,6), con mayor variabilidad entre semillas en estas
+   últimas (37,0 frente a 29,4 de `elo`).
 2. **Duelos de línea (`bayes+est`).** Con estadísticas tan informativas como en el simulador por defecto,
    `bayes+est` reduce el tiempo hasta ubicar a 2,78 partidas (IC 95 % [2,39; 3,17]), deja solo 56,6 partidas
    desbalanceadas antes de ubicar (76 % menos que Elo) y baja la fracción de partidas desbalanceadas con smurf
@@ -317,8 +318,8 @@ contra el simulador.
 
 El hallazgo de esta calibración motivó el escenario 4: en ambas regiones reales, las estadísticas de línea
 dicen **entre 4 y 6 veces menos** sobre la habilidad ($B/S$ entre 0,04 y 0,11) que lo que asumía el simulador
-original ($B/S$ entre 0,34 y 0,38), mientras que su correlación con ganar ($C/S$) es igual o mayor (0,41 a
-0,89). Como se comprobó al buscar el ajuste adecuado, aumentar `ruido_linea` a 1,2 no reproduce los datos
+original ($B/S$ entre 0,34 y 0,38), mientras que su correlación con ganar ($C/S$) queda en el mismo rango o por
+encima (0,41 a 0,89). Como se comprobó al buscar el ajuste adecuado, aumentar `ruido_linea` a 1,2 no reproduce los datos
 reales porque desploma $C/S$ a 0,12; reducir `peso_habilidad` a 0,15 sí ubica exactamente la nube del
 simulador sobre los puntos de LAN y NA (figura 5). Dado que el rango público es una medida ruidosa del MMR
 oculto, el error en la variable explicativa atenúa la pendiente $B$, por lo que los valores reales de $B/S$
@@ -370,8 +371,8 @@ ubicados (figura 6) y en las tres métricas resumen por sistema (figura 7).
    [0,962; 1,000]), precisión = 0,978, exhaustividad = 0,756 y dueño correcto en 96,4 % de los aciertos (curva
    punteada en la figura 4). En línea, tanto `bayes+id` (4,15 partidas, IC 95 % [3,41; 4,88]; 133,6
    desbalanceadas; 4,4 nunca ubicadas) como `bayes+est+id` (4,08 partidas, IC 95 % [3,18; 4,98]; 129,2
-   desbalanceadas; 4,4 nunca ubicadas) superan a los sistemas sin identidad —y sus intervalos de confianza se
-   mantienen completamente separados de `elo` (7,88 partidas, IC 95 % [7,23; 8,53]). En la figura 6 (panel
+   desbalanceadas; 4,4 nunca ubicadas) superan a los sistemas sin identidad, y sus intervalos de confianza se
+   mantienen completamente separados de los de `elo` (7,88 partidas, IC 95 % [7,23; 8,53]). En la figura 6 (panel
    derecho), a partir de la partida 5 las dos curvas con marcador redondo se separan del resto: en la partida
    10 alcanzan 85,6 %–86,0 % de smurfs ubicados frente a 78,3 % de `bayes+est` y 56,7 % de `elo`, y en la
    partida 20 llegan al 91,6 %–92,3 %.
@@ -401,9 +402,9 @@ $P(\text{secundaria}) \ge 0{,}5$ estima la tasa de falsas alarmas bajo las misma
 
 | Grupo | Cuentas marcadas ($P \ge 0{,}5$) | Fracción marcada | $P(\text{sec})$ media | $P(\text{sec})$ máxima |
 |---|---:|---:|---:|---:|
-| Placebo — sorteo 1 | 5 de 44 | 11 % | 0,22 | 0,99 |
-| Placebo — sorteo 2 | 7 de 44 | 16 % | 0,24 | 0,94 |
-| Placebo — sorteo 3 | 3 de 44 | 7 % | 0,19 | 0,77 |
+| Placebo, sorteo 1 | 5 de 44 | 11 % | 0,22 | 0,99 |
+| Placebo, sorteo 2 | 7 de 44 | 16 % | 0,24 | 0,94 |
+| Placebo, sorteo 3 | 3 de 44 | 7 % | 0,19 | 0,77 |
 | **Promedio placebos** | **5,0 de 44** | **11 %** | **0,22** | **0,99** (máx. global) |
 | **Candidatas reales (nivel $< 60$)** | **9 de 44** | **20 %** | **0,25** | **0,98** |
 
@@ -423,20 +424,20 @@ por su hash salado y su *tier* público, sin LP exacto para preservar el anonima
 | `9d7fc870da63` | 56 | 53 | Challenger | 0,66 | 0,61–0,70 | `5f1bb06cf894` | 2 / 3 | Grandmaster | 0,81 |
 | `2222e4cd60d7` | 48 | 2 | Grandmaster | 0,66 | 0,61–0,72 | `401b48333c94` | 3 / 3 | Challenger | 0,73 |
 | `ff566d57c7cb` | 54 | 3 | Grandmaster | 0,65 | 0,62–0,67 | `45b28d77f3b2` | 3 / 3 | Challenger | 0,63 |
-| `d2d47598a722` | 57 | 5 | Grandmaster | 0,61 | 0,56–0,68 | `39f449fd4051` | 2 / 3 | Grandmaster | 0,99 |
+| `d2d45798a722` | 57 | 5 | Grandmaster | 0,61 | 0,56–0,68 | `39f449fd4051` | 2 / 3 | Grandmaster | 0,99 |
 | `b30757e53d02` | 41 | 9 | Master | 0,54 | 0,52–0,55 | `aeb832759747` | 2 / 3 | Challenger | 0,93 |
 | `91cd3a9ca99d` | 45 | 17 | Grandmaster | 0,54 | 0,52–0,55 | — | 0 / 3 | — | — |
 
 ### 7.2 Análisis
 
-1. **Señal apenas por encima de las falsas alarmas.** Aunque el modelo marca 9 de 44 candidatas reales (20 %)
-   —y en 5 de ellas las tres cadenas coinciden exactamente en el mismo dueño propuesto—, el control placebo
+1. **Señal apenas por encima de las falsas alarmas.** Aunque el modelo marca 9 de 44 candidatas reales (20 %),
+   y en 5 de ellas las tres cadenas coinciden en el mismo dueño propuesto, el control placebo
    marca entre 3 y 7 de 44 cuentas principales (media 5,0, es decir, 11 % de falsas alarmas esperadas). La
    probabilidad media entre candidatas reales (0,25) y entre placebos (0,22) queda incluso por debajo de la
    previa de 0,30, y ninguna candidata real supera la probabilidad máxima alcanzada por un placebo (0,99
    frente a 0,98). En consecuencia, **con 596 partidas no puede señalarse ninguna cuenta individual con
    confianza estadística**.
-2. **Por qué la huella de campeones se debilita en datos reales.** En las 9 cuentas marcadas, la similitud
+2. **Por qué la huella de campeones se debilita en datos reales.** En las 8 cuentas marcadas que tienen dueño propuesto, la similitud
    coseno de campeones con el dueño propuesto oscila entre 0,63 y 1,00; ese mismo nivel de coincidencia
    aparece en los placebos. En el nivel competitivo más alto (Challenger y Grandmaster), muchos jugadores del
    mismo rol juegan el mismo conjunto pequeño de campeones fuertes del parche (*meta*), y los jugadores
