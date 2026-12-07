@@ -16,20 +16,20 @@ Universidad Nacional de Colombia
 
 ## Tabla de versiones
 
-De acuerdo con el §3.1.1 de los lineamientos referenciado en el repositorio y las restricciones del enunciado, se documentan el lenguaje, las bibliotecas y las herramientas empleadas. La versión del aplicativo declarada en `pyproject.toml` es **0.1.0**.
+Los lineamientos (sección 3.1.1) piden las versiones de las librerías que no vienen en la instalación estándar. Se documentan el lenguaje, las bibliotecas y las herramientas empleadas. La versión del aplicativo declarada en `pyproject.toml` es **0.1.0**.
 
 | Componente | Versión | ¿Estándar? | Uso | Permiso del profesor |
 |---|---|---|---|---|
 | Lenguaje: Python | 3.12.13 (referencia probada); mínimo 3.9 | Sí | Implementación y ejecución del aplicativo | No hace falta |
 | Biblioteca estándar de Python | Correspondiente al intérprete empleado | Sí | Estructuras de datos, simulación, inferencia, manejo de archivos y pruebas | No hace falta |
-| `sqlite3` (SQLite) | Incluido con Python; versión del motor dependiente del entorno | Sí (módulo estándar) | Almacenamiento de partidas, cuentas y resultados | No hace falta |
+| `sqlite3` (SQLite) | Incluido con Python; motor 3.54.1 en el equipo de referencia | Sí (módulo estándar) | Almacenamiento de partidas, cuentas y resultados | No hace falta |
 | Librería externa de estructuras de datos | Ninguna | No aplica | Se emplean las estructuras nativas de Python | No aplica |
-| Matplotlib | 3.11.2 para Python 3.12, según `uv.lock` | No | Exclusivamente generación de gráficas en `graficar.py` | Autorizado el 2 de diciembre de 2026, solo para graficar, según el README principal |
-| uv (opcional) | No fijada en el repositorio | No | Gestión del entorno, dependencias y ejecución de scripts; no implementa algoritmos | No consta autorización específica en el repositorio; no es requisito de ejecución |
+| Matplotlib | 3.11.2 para Python 3.12, según `uv.lock` | No | Exclusivamente generación de gráficas en `graficar.py` | Autorizado el 2 de diciembre de 2026, solo para graficar |
+| uv (opcional) | 0.13.13 en el equipo de referencia | No | Crear el entorno y correr los scripts con la versión fijada de Python; no hace parte de la aplicación | No hace falta para correr la aplicación |
 
 ### Compatibilidad de Python y Matplotlib
 
-El archivo `.python-version` fija Python 3.12. El README del código reporta pruebas satisfactorias con Python 3.9.6, 3.12.13, 3.13.5 y 3.14.5. `pyproject.toml` declara Python >= 3.9, ninguna dependencia obligatoria y `matplotlib>=3.9.4` en el grupo opcional `graficas`.
+El archivo `.python-version` fija Python 3.12. El README del código reporta pruebas satisfactorias con Python 3.9.6, 3.12.13, 3.13.5 y 3.14.10. `pyproject.toml` declara Python >= 3.9, ninguna dependencia obligatoria y `matplotlib>=3.9.4` en el grupo opcional `graficas`.
 
 | Versión de Python | Matplotlib resuelto en `uv.lock` |
 |---|---|
@@ -39,7 +39,7 @@ El archivo `.python-version` fija Python 3.12. El README del código reporta pru
 
 ### Dependencias indirectas de Matplotlib
 
-Las siguientes versiones corresponden al entorno Python 3.12 de referencia, según `uv.lock`. Son dependencias del grupo opcional `graficas`, no de los algoritmos del aplicativo. No consta autorización individual para estos paquetes; su uso se limita al entorno de visualización asociado a Matplotlib.
+Las siguientes versiones corresponden al entorno Python 3.12 de referencia, según `uv.lock`. Se instalan con Matplotlib en el grupo opcional `graficas`; el código del proyecto no las importa.
 
 | Biblioteca | Versión resuelta | Tipo |
 |---|---|---|
