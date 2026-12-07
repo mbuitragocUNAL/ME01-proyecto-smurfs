@@ -229,6 +229,6 @@ cerca de 0,5 según el sistema. Tras `espera_maxima` rondas sin partida, la entr
   (lección de lol-coach).
 - **Calibrar en un mundo aparte** (semilla + 1000, sin smurfs) para no ajustar y evaluar con los mismos
   datos.
-- **Semillas de la escalera apex** para datos reales. Desde una sola cuenta, el 97 % de las cuentas sale
+- **Semillas de la escalera apex** para datos reales. Desde una sola cuenta, el 93 % de las cuentas sale
   en una sola partida. En la cima de NA, 180 cuentas tienen 10 partidas o más.
 - **Nunca se desactiva TLS, y nunca se guardan identificadores reales** fuera de `datos/`.
