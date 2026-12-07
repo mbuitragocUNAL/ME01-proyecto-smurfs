@@ -15,6 +15,7 @@ Miguel Angel Buitrago Castillo · Michael Daniels Oviedo Quiroga · Juan Sebasti
 
 Profesor: Jorge Eduardo Ortiz Triviño
 
+</div>
 
 Este documento tiene dos partes: el manual de usuario, para quien corre la aplicación y lee los
 resultados, y el manual técnico, para quien mantiene o modifica el código. La aplicación está escrita en
@@ -396,23 +397,46 @@ implementa cada función; la explicación está en las secciones 3, 5 y 6 del li
 
 ### 2.1 El modelo generativo
 
-```
+```text
 para cada cuenta c:
-    Secundaria(c) ~ Bernoulli(π)     π = 0,30 si nivel(c) < 60; si no, 0,02 en modelo.py y 0 en identidad.py
-    si es principal:  persona nueva,  Habilidad(persona) ~ N(μ, σ²)
-    si es secundaria: Dueño(c) ~ Uniforme(personas existentes)
-Desempeño(c, g) ~ N(Habilidad(Dueño(c)), β²)
-Gana A ⇔ Σ_A Desempeño > Σ_B Desempeño   ⇒   P(gana A) = Φ((Σ_A s − Σ_B s) / (√10 β))
-Campeones(persona) ~ Dirichlet(α), α = 0,05, compartidos por sus cuentas (integrado)
-Duelo(i, j, g): I ~ N(A₀ + B (s_i − s_j)/β + C·w, S²)
+    Secundaria(c) ~ Bernoulli(π)
+        π = 0,30   si nivel(c) < 60
+        π = 0,02   si no, en modelo.py
+        π = 0      si no, en identidad.py
+    si es principal:   persona nueva,  Habilidad(persona) ~ N(μ, σ²)
+    si es secundaria:  Dueño(c) ~ Uniforme(personas existentes)
+```
+
+```text
+Desempeño(c, g) ~ N( Habilidad(Dueño(c)), β² )
+
+Gana A  ⇔  Σ_A Desempeño > Σ_B Desempeño   ⇒
+
+                    Σ_A s − Σ_B s
+P(gana A)  =  Φ ( ───────────────── )
+                       √10 · β
+
+Campeones(persona) ~ Dirichlet(α),   α = 0,05,   compartidos por sus cuentas (integrado)
+
+Duelo(i, j, g):   I ~ N( A₀ + B·(s_i − s_j)/β + C·w ,  S² )
+
 Restricción: una persona no juega dos cuentas en la misma partida
 ```
 
 `modelo.programa` lo escribe en `ppl.py` para mundos pequeños; `mundo.py` e `identidad.py` lo
 implementan a escala. Términos de verosimilitud compartidos, en `modelo.py`:
 
-- `log_phi(x)`: log Φ(x) con `erfc`; para x ≤ −30, `−x²/2 − log(−x) − ½ log 2π + log(1 − 1/x² + 3/x⁴)`.
-- `log_dirichlet_multinomial(n, α, K)`: `log Γ(Kα) − log Γ(Kα + N) + Σ_k [log Γ(α + n_k) − log Γ(α)]`.
+- `log_phi(x)`: log Φ(x) con `erfc`; para x ≤ −30,
+
+  ```text
+  −x²/2 − log(−x) − ½ log 2π + log( 1 − 1/x² + 3/x⁴ )
+  ```
+
+- `log_dirichlet_multinomial(n, α, K)`:
+
+  ```text
+  log Γ(Kα) − log Γ(Kα + N) + Σ_k [ log Γ(α + n_k) − log Γ(α) ]
+  ```
 
 ### 2.2 Motor probabilístico (`ppl.py`)
 
@@ -421,9 +445,10 @@ implementan a escala. Términos de verosimilitud compartidos, en `modelo.py`:
 `media_ponderada` y `tamano_efectivo` (Kish, 1/Σw²). `metropolis_hastings`, MH de un sitio sobre trazas
 [10], [15], [16], acepta con
 
-```
-log α = log p(T') − log p(T) + log|T| − log|T'|
-        + [log q(viejo) + Σ log p(desechadas)] − [log q(nuevo) + Σ log p(frescas)]
+```text
+log α  =  log p(T') − log p(T) + log|T| − log|T'|
+          + [ log q(viejo) + Σ log p(desechadas) ]
+          − [ log q(nuevo) + Σ log p(frescas) ]
 ```
 
 Las frescas son direcciones nuevas; las desechadas, las que dejaron de aparecer. Si un valor reutilizado
@@ -435,36 +460,111 @@ dejó de ser válido (log p = −∞), la traza queda `irreversible` y MH rechaz
 
 `Bayesiano.actualizar` aplica filtrado de densidad supuesta (ADF) [14], como TrueSkill [4] sin empates:
 
-```
-antes:   σ² ← σ² + τ²,  τ = 5                          (deriva de la habilidad)
-c² = 10β² + Σ σ²,   t = (Σ_ganador μ − Σ_perdedor μ) / c
-v(t) = φ(t)/Φ(t),   w(t) = v(t)(v(t) + t)              (_v_w; si Φ < 1e-300, v = −t)
-ganador: μ ← μ + σ²/c · v        perdedor: μ ← μ − σ²/c · v
-todos:   σ² ← σ² · max(10⁻³, 1 − σ²/c² · w)
+```text
+antes:     σ² ← σ² + τ²,   τ = 5                        (deriva de la habilidad)
+
+           c² = 10β² + Σ σ²
+
+                    Σ_ganador μ − Σ_perdedor μ
+           t   =  ──────────────────────────────
+                                c
+
+           v(t) = φ(t) / Φ(t)
+           w(t) = v(t) · ( v(t) + t )                    (_v_w; si Φ < 1e-300, v = −t)
+
+ganador:   μ ← μ + (σ²/c) · v
+perdedor:  μ ← μ − (σ²/c) · v
+todos:     σ² ← σ² · max( 10⁻³ ,  1 − (σ²/c²) · w )
 ```
 
-`prob_gana_a` da Φ((Σ_A μ − Σ_B μ)/√(10β² + Σσ²)). Con calibración, `_observar_duelo` aplica a cada
-duelo una actualización de Kalman [17] sobre las dos cuentas, sin guardar su covarianza: con h = B/β,
-y = I − A₀ − C·w y S_tot = h²(σ_i² + σ_j²) + S², la ganancia de cada cuenta es k = σ_x² h_x / S_tot, con
-h_x = h para la del equipo 100 y −h para su rival (literal c, sección 6.3).
+`prob_gana_a` da
 
-`Elo` usa P(gana A) = 1/(1 + 10^((R̄_B − R̄_A)/400)) con el promedio de cada equipo, y cada jugador
-recibe R ← R ± K(resultado − P), con K = 32, o `k_provisional` en sus primeras 10 partidas.
+```text
+       Σ_A μ − Σ_B μ
+Φ ( ──────────────────── )
+      √( 10β² + Σ σ² )
+```
+
+Con calibración, `_observar_duelo` aplica a cada duelo una actualización de Kalman [17] sobre las dos
+cuentas, sin guardar su covarianza:
+
+```text
+h = B/β          y = I − A₀ − C·w          S_tot = h²(σ_i² + σ_j²) + S²
+
+        σ_x² · h_x
+k  =  ──────────────        (ganancia de cada cuenta)
+          S_tot
+
+h_x  =    h   para la del equipo 100
+         −h   para su rival
+```
+
+(literal c, sección 6.3).
+
+`Elo` usa
+
+```text
+                              1
+P(gana A)  =  ──────────────────────────────────
+                1 + 10^( (R̄_B − R̄_A) / 400 )
+```
+
+con el promedio de cada equipo, y cada jugador recibe
+
+```text
+R ← R ± K · (resultado − P)
+```
+
+con K = 32, o `k_provisional` en sus primeras 10 partidas.
 
 ### 2.4 Duelos de línea (`estadisticas.py`)
 
 `rasgos` da cinco rasgos por jugador: log1p de oro/min, cs/min, daño/min y visión/min, y
-log((K + A + 1)/(D + 1)). `duelos_de_partida` forma, por rol, x = rasgos(equipo 100) − rasgos(equipo 200)
+
+```text
+        K + A + 1
+log ( ───────────── )
+          D + 1
+```
+
+`duelos_de_partida` forma, por rol,
+
+```text
+x = rasgos(equipo 100) − rasgos(equipo 200)
+```
+
 y w = +1 si ganó el equipo 100. `calibrar` ajusta por rol, con al menos `minimo` = 200 duelos:
 
-1. Por rasgo k, x_k ≈ α_k + b_k (s_i − s_j)/β + c_k w; peso a_k = max(0, b_k)/var_k, normalizado a
-   norma 1.
-2. Con I = Σ a_k x_k, I ≈ A₀ + B (s_i − s_j)/β + C w, y S² = varianza residual. B/S dice cuánto informa
-   un duelo sobre la habilidad y C/S cuánto informa sobre ganar.
+1. Por rasgo k,
+
+   ```text
+   x_k ≈ α_k + b_k · (s_i − s_j)/β + c_k · w
+
+             max(0, b_k)
+   a_k  =  ───────────────
+                var_k
+   ```
+
+   peso a_k normalizado a norma 1.
+2. Con
+
+   ```text
+   I = Σ_k a_k x_k
+   I ≈ A₀ + B · (s_i − s_j)/β + C · w
+   ```
+
+   y S² = varianza residual. B/S dice cuánto informa un duelo sobre la habilidad y C/S cuánto informa
+   sobre ganar.
 
 `minimos_cuadrados` usa cresta 1e-6 y eliminación gaussiana con pivoteo parcial (`_resolver`). La
 habilidad de referencia sale de `Bayesiano` solo con resultados (`calibrar_bd`) o del rango público
-(`calibrar_con_rangos`): habilidad ≈ 300 + 400·tier + 100·división + LP (Oro IV = 1500).
+(`calibrar_con_rangos`):
+
+```text
+habilidad ≈ 300 + 400·tier + 100·división + LP
+```
+
+(Oro IV = 1500).
 
 ### 2.5 Identidad (`identidad.py`)
 
@@ -474,19 +574,32 @@ partida (`dif`), y arranca en universo cerrado. `barrer` hace dos movimientos.
 **Habilidad(p)** (`_mover_habilidad`): Metropolis con caminata aleatoria de paso
 min(250, max(25, σ inicial)), evaluada solo sobre las partidas y duelos de las cuentas de p:
 
-```
-log a = log N(s'; μ, σ²) − log N(s; μ, σ²) + Σ_partidas [log Φ(±dif'/(√10β)) − log Φ(±dif/(√10β))]
-        + Σ_duelos (r² − r'²)/2,      r = (I − A₀ − B(s_i − s_j)/β − C·w) / S
+```text
+log a  =  log N(s'; μ, σ²) − log N(s; μ, σ²)
+          + Σ_partidas [ log Φ( ± dif' / (√10·β) ) − log Φ( ± dif / (√10·β) ) ]
+          + Σ_duelos (r² − r'²) / 2
+
+                  I − A₀ − B·(s_i − s_j)/β − C·w
+          r  =  ──────────────────────────────────
+                                S
 ```
 
 **Dueño(c)** (`_mover_dueno`): Gibbs restringido para cada candidata (nivel < 60), con P personas y n_sec
 secundarias sin contar a c. Las opciones y sus log pesos son:
 
 - Ser su propia persona, con m = 3 habilidades auxiliares de la previa (algoritmo 8 de Neal [11]):
-  `log(1 − π) − n_sec·log(P + 1) − log m + ΔDM(∅) + ℓ(c | x)`.
+
+  ```text
+  log(1 − π) − n_sec·log(P + 1) − log m + ΔDM(∅) + ℓ(c | x)
+  ```
+
 - Ser secundaria de una de hasta K = 10 personas, tomadas de las 20 cuentas con campeones más parecidos
   por coseno (bloqueo tipo *canopy* [12], `_canopy`) y sin cuentas que coincidieran con c en una
-  partida: `log π − (n_sec + 1)·log P + ΔDM(grupo de q) + ℓ(c | s_q)`.
+  partida:
+
+  ```text
+  log π − (n_sec + 1)·log P + ΔDM(grupo de q) + ℓ(c | s_q)
+  ```
 
 ΔDM es el cambio de `log_dirichlet_multinomial` al sumar los campeones de c al grupo, y ℓ(c | x) la
 log-verosimilitud de las partidas y duelos de c con habilidad x (`_ll_cuenta_con`). `correr(quemado,
