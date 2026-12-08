@@ -24,7 +24,7 @@ uv run python -m unittest discover -s pruebas
 
 `pyproject.toml` no declara dependencias: uv solo crea `.venv/` (fuera de git) y corre los scripts.
 
-Las pruebas pasan con Python 3.9.6 (Apple), 3.12.13 (uv), 3.13.5 (python.org) y 3.14.5 (Homebrew), y una
+Las pruebas pasan con Python 3.9.6 (Apple), 3.12.13 (uv), 3.13.5 (python.org) y 3.14.10 (Homebrew), y una
 misma simulación da resultados idénticos con uv y con `python3`.
 
 ```

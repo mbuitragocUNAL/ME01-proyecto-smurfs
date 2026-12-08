@@ -42,7 +42,7 @@ genérico.
   `graficar.py`, que dibuja CSV ya calculados.
 - **uv** (opcional): fija Python 3.12 (`.python-version`) para que todo el grupo corra lo mismo.
   `pyproject.toml` no declara dependencias; matplotlib va en el grupo opcional `graficas`.
-- Pruebas: 54 (`unittest`, unos 15 s, sin red). Pasan con Python 3.9.6, 3.12.13, 3.13.5 y 3.14.
+- Pruebas: 54 (`unittest`, unos 15 s, sin red). Pasan con Python 3.9.6, 3.12.13, 3.13.5 y 3.14.10.
 
 ## 3. Relación con el capítulo 18 (el «al menos 50 %»)
 
